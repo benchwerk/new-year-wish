@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 const read = f => fs.readFileSync(new URL('src/' + f, import.meta.url));
 const data = (f, type) => `data:${type};base64,${read(f).toString('base64')}`;
-const files = { 'scene.glsl': 'text/plain', 'mark.svg': 'image/svg+xml', 'SpaceGrotesk-Bold.ttf': 'font/ttf', 'score.m4a': 'audio/mp4' };
+const files = { 'scene.glsl': 'text/plain', 'mark.svg': 'image/svg+xml', 'score.m4a': 'audio/mp4' };
 const modules = ['main', 'film', 'engine', 'bird', 'save', 'mp4'];
 const FILES = Object.fromEntries(Object.entries(files).map(([f, type]) => [f, data(f, type)]));
 // modules inside data addresses can only find each other by plain names

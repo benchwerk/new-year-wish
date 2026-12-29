@@ -1,7 +1,7 @@
 #version 300 es
 precision highp float;
 layout(location=0) out vec4 o;
-uniform vec2 res;uniform vec3 ro;uniform mat3 M;uniform float tanV,time,smoke,lift;uniform vec4 L0;uniform vec4 FP[8];uniform vec3 FC[8];uniform sampler2D mir;uniform float birdZ;uniform vec3 LC;uniform float moonK;
+uniform vec2 res;uniform vec3 ro;uniform mat3 M;uniform float tanV,time,lift;uniform vec4 L0;uniform vec4 FP[8];uniform vec3 FC[8];uniform sampler2D mir;uniform float birdZ;uniform vec3 LC;uniform float moonK;
 const float C=52.;
 float h1(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -63,7 +63,7 @@ vec3 wall(vec3 p,vec3 n,vec2 id,float tier,vec3 d,float t){float k=h2(id+21.),st
  c=frame*rib+win*(room*on*(1.-.6*F)+gl);
  float top=tier<.5&&H>80.?H*(.52+.25*h2(id+8.)):H;if(h2(id+13.)>.7&&H>95.){float e=smoothstep(3.2,.0,abs(p.y-top+1.4));vec3 ec=h2(id+14.)>.5?vec3(1.,.62,.28):vec3(.45,.65,1.);c+=ec*e*.55;}
  float gnd=exp(-p.y*.11);c+=al*vec3(1.,.55,.22)*gnd*3.2*(.5+.5*n2(vec2(ux*.09,3.)));
- float seam=smoothstep(.6,.0,abs(fract(ux/14.)-.5)*14.-6.6);return c*(1.-.25*(1.-seam)*0.);}
+ return c;}
 vec3 ground(vec3 w,float t){float rv=river(w.z),x=abs(w.x)-rv;vec3 c=vec3(.03,.027,.026)*(lights(w,vec3(0,1,0),.0)*1.1+vec3(.01,.012,.02));
  if(x<30.){float z=w.z/19.,k=abs(fract(z)-.5)*19.;float D=length(vec2(k,x-3.));c+=vec3(1.,.52,.18)*(.16/(1.+D*D*.09));c*=.7+.6*n2(w.xz*1.3);float rl=smoothstep(.5,.1,abs(x-.6));c+=vec3(.05,.035,.025)*rl;
   float ln=(x-15.)/3.6;if(abs(ln)<2.){float dir=ln>0.?1.:-1.,li=floor(ln);float v=(w.z*dir+time*(17.+3.*li))/17.,q=floor(v),f=fract(v);if(h2(vec2(q,li*3.+sign(w.x)))>.5){float e=exp(-pow((f-.5)*15.,2.)*1.4-pow((fract(ln)-.5)*3.4,2.));c+=(dir*sign(w.z-ro.z)>0.?vec3(1.,.05,.02):vec3(1.,.9,.72))*e*1.5;}}}

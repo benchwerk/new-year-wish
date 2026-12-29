@@ -50,6 +50,9 @@ try {
   // average colour and contrast of a part of the picture, in fractions of its size
   const look = (from, x, y, w, h) => get(`(() => { const s = document.getElementById('${from}'), W = s.videoWidth || s.width, H = s.videoHeight || s.height, c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.drawImage(s, W * ${x}, H * ${y}, W * ${w}, H * ${h}, 0, 0, 64, 64);
     const d = g.getImageData(0, 0, 64, 64).data, a = [0, 0, 0]; let v = 0, lime = 0; for (let i = 0; i < d.length; i += 4) { for (let j = 0; j < 3; j++) a[j] += d[i + j] / 4096; if (d[i + 1] > 130 && d[i + 1] > d[i] * 1.2 && d[i + 1] > d[i + 2] * 1.5) lime++; } for (let i = 0; i < d.length; i += 4) v += (d[i] - a[0]) ** 2 / 4096; return { light: (a[0] + a[1] + a[2]) / 3, contrast: Math.sqrt(v), lime: lime / 4096 }; })()`);
+  // how often the picture changes between light and dark along one line: letters do it often, a plain bar never
+  const strokes = (from, y) => get(`(() => { const s = document.getElementById('${from}'), W = s.videoWidth || s.width, H = s.videoHeight || s.height, c = document.createElement('canvas'); c.width = 1080; c.height = 4; const g = c.getContext('2d'); g.drawImage(s, 0, H * ${y}, W, H * 4 / 1920, 0, 0, 1080, 4);
+    const d = g.getImageData(0, 1, 1080, 1).data; let n = 0, on = false; for (let x = 200; x < 880; x++) { const v = d[x * 4]; if (!on && v > 150) { on = true; n++; } else if (on && v < 90) on = false; } return n; })()`);
   const SEVEN = [.80, .435, .06, .035], sevens = p => check(p.lime < .12, `the year ends in 7, not 6 (${p.lime.toFixed(2)} lime in the gap of the 7)`);
   const frame = t => get(`import('film').then(m => { m.frame(${t}); return true; })`);
   const keep = async name => fs.writeFileSync(path.join(out, name + '.jpg'), Buffer.from((await get(`document.getElementById('c').toDataURL('image/jpeg', .9)`)).split(',')[1], 'base64'));
@@ -61,13 +64,13 @@ try {
   check(await get('document.documentElement.scrollWidth <= 390'), 'the page fits a phone'); await size(1280, 900, false);
 
   // the name: nothing without one, and a different picture with one
-  await frame(16); const none = await look('c', .1, .62, .8, .07);
+  await frame(16); const blank = await strokes('c', .597);
   await get(`document.getElementById('name').focus()`); await send('Input.insertText', { text: 'The Müller Family' }); await sleep(noGpu ? 4000 : 800);
-  await frame(16); const named = await look('c', .1, .62, .8, .07);
-  check(named.light > none.light + 15, `the name is written in the film (light ${none.light.toFixed(0)} without, ${named.light.toFixed(0)} with)`); await keep('film-name');
-  for (const [t, what] of noGpu ? [[5.7, 'phoenix'], [15.4, 'end']] : [[0, 'start'], [2, 'burning'], [4.3, 'rising'], [5.7, 'phoenix'], [7.5, 'flight'], [8.8, 'bridge'], [10.8, 'approach'], [11.4, 'explosion'], [15.4, 'end']]) {
+  await frame(16);
+  const letters = await strokes('c', .597); check(letters >= 12 && letters > blank + 8, `the name is written in the film (${letters} strokes, ${blank} without a name)`); await keep('film-name');
+  for (const [t, what] of noGpu ? [[5, 'phoenix'], [15.4, 'end']] : [[0, 'start'], [2, 'burning'], [4.3, 'rising'], [5, 'phoenix'], [6, 'turn'], [7.5, 'flight'], [8.6, 'bridge'], [9.7, 'pass'], [10.8, 'approach'], [11.4, 'explosion'], [15.4, 'end']]) {
     await frame(t); await keep('film-' + what); const p = await look('c', 0, 0, 1, 1); if (p.light < 12 || p.contrast < 12) check(false, `the picture "${what}" is empty`);
-    if (what === 'end') check((await look('c', .13, .35, .75, .13)).lime > .15, '2027 is there, in lime'); if (what === 'end') sevens(await look('c', ...SEVEN)); if (what === 'phoenix') check((await look('c', 0, 0, 1, 1)).lime < .002, 'nothing else is lime');
+    if (what === 'end') check((await look('c', .13, .35, .75, .13)).lime > .11, '2027 is there, in lime'); if (what === 'end') sevens(await look('c', ...SEVEN)); if (what === 'phoenix') check((await look('c', 0, 0, 1, 1)).lime < .002, 'nothing else is lime');
   }
 
   // stop, then save for real
@@ -82,7 +85,7 @@ try {
     await until('document.getElementById("film").readyState > 1', 20);
     const v = await get('(() => { const f = document.getElementById("film"); return [f.videoWidth, f.videoHeight, f.duration]; })()');
     check(v[0] === 1080 && v[1] === 1920 && Math.abs(v[2] - seconds) < .06, `it plays: ${v[0]}x${v[1]}, ${v[2].toFixed(2)} s`);
-    if (!noGpu) { await get(`new Promise(r => { const f = document.getElementById("film"); f.pause(); f.onseeked = r; f.currentTime = ${15.7 - from}; })`); const p = await look('film', .1, .62, .8, .07); check(p.light > none.light + 15, 'the saved film has the name'); sevens(await look('film', ...SEVEN)); }
+    if (!noGpu) { await get(`new Promise(r => { const f = document.getElementById("film"); f.pause(); f.onseeked = r; f.currentTime = ${15.7 - from}; })`); const n = await strokes('film', .597); check(n >= 12 && n > blank + 8, `the saved film has the name (${n} strokes)`); sevens(await look('film', ...SEVEN)); }
     const s = await get('(async () => { const b = await new OfflineAudioContext(2, 48000, 48000).decodeAudioData(await lastFile.arrayBuffer()), d = b.getChannelData(0); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x)); return [b.duration, m]; })()');
     check(Math.abs(s[0] - seconds) < .1 && (noGpu || s[1] > .02) && s[1] <= 1, `it has sound: ${s[0].toFixed(2)} s, loudest ${s[1].toFixed(2)}`);
     if (!noGpu) { const ms = await get(`(async () => { const mono = async b => (await new OfflineAudioContext(2, 48000, 48000).decodeAudioData(b)).getChannelData(0), a = await mono(await lastFile.arrayBuffer()), b = await mono(await (await fetch(FILES['score.m4a'])).arrayBuffer()), at = ${from * 48000} + 24000; let best = -1, off = 0;

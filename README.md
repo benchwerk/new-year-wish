@@ -1,9 +1,9 @@
 # New Year wish
 
-A 17-second New Year film with your name in it: 2026 burns down, a phoenix made of fireworks rises from the river, and
-the sky says 2027.
+An 18-second New Year film with your name in it, in one unbroken shot: 2026 burns down, a phoenix made of fireworks
+rises from the river, and the sky says 2027.
 
-![A phoenix made of fireworks above a city at night](docs/phoenix.jpg)
+![The cover: a phoenix made of fireworks above a city at night, with 2027 below](docs/phoenix.jpg)
 
 You type a name, and your browser draws the film and saves it as an MP4 for WhatsApp, Stories or anywhere else. The city,
 the phoenix, the fireworks and the music are all made in code, without photos, 3D models or recordings. The name and the
@@ -34,13 +34,14 @@ The code is in `src/`. After a change, run `node build.mjs`, which packs it into
 
 | To change | Look in |
 | :-- | :-- |
-| The words and when they appear | `WORDS` in `src/film.js` |
-| The years 2026 and 2027 | `OLD` and `NEW` in `src/film.js` |
-| The camera in each shot | `cams` in `src/film.js` |
+| The words and when they appear | `WORDS` in `src/film.js`; the "FROM" line is in `setName` |
+| The years 2026 and 2027 | `Y26`, `Y27`, `OLD` and `NEW` in `src/film.js` |
+| The typeface | `FACE` in `src/film.js` |
+| The camera | `KEY` in `src/film.js`: where it is and where it looks, moment by moment. After the burst: `cams` |
 | The fireworks: time, place, size, colour | `FW` in `src/film.js` |
 | The phoenix | `src/bird.js` |
 | The city, river, bridge, moon and sky | `src/scene.glsl` |
-| Blur, glow and colours | `src/engine.js` |
+| Blur, glow, colours and the metal of the letters | `src/engine.js` |
 | The small logo | `src/mark.svg`, and `drawMark` in `src/film.js` |
 | The page around the film | `src/page.html`, `src/main.js` |
 | The music and sounds | `src/score.py` |
@@ -63,11 +64,11 @@ short video and checks that it plays with sound. Pictures go to `test/pictures`,
 - Tried on one Mac in Chrome. Windows, phones, Safari and Firefox are untested.
 - Chrome on Linux shows the film but can't save it, because it has no AAC encoder.
 - A computer with a slow graphics chip needs much longer than the few minutes the page promises.
-- The words, years and handwriting use fonts from your computer, so they look different on Windows and Linux.
+- The letters use a font from your computer (Optima on a Mac, Palatino on Windows), so they look a little different there.
 
 ## Licence
 
-[MIT](LICENSE). The font Space Grotesk is included under the [SIL Open Font License](src/SpaceGrotesk-OFL.txt).
+[MIT](LICENSE).
 
 Made by [benchwerk](https://github.com/benchwerk) for [@promptedonce](https://www.instagram.com/promptedonce/), with
 Claude Code.

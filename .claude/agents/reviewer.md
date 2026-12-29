@@ -11,7 +11,7 @@ You review a change to a film that a browser draws and saves. You did not write 
 3. Run `node test/play.mjs` yourself, with `--no-gpu` on a machine without a graphics chip.
 4. Open every picture in `test/pictures` and compare it with the old set you were given. Look for missing parts, things
    that shine through each other, words that can't be read, and bright green on anything but 2027 and the logo's dot.
-5. Read the changed code for bugs: values that are undefined just before a cut, and pictures that depend on the one before.
+5. Read the changed code for bugs: values that are undefined just before a moment starts, camera jumps, and pictures that depend on the one before.
 6. Check that the change does what the user asked for, and that the README is still true.
 7. Look for private details and for comments that only repeat the code.
 

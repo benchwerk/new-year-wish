@@ -1,6 +1,6 @@
 """The film's soundtrack, made from scratch: music on a 0.4 s beat and every effect at the time it happens on screen."""
 import sys, numpy as np, wave
-SR=48000; D=17.0; N=int(SR*(D+3)); R=np.random.default_rng(7); T0=3.7; B=.4; TB=11.3
+SR=48000; D=18.5; N=int(SR*(D+3)); R=np.random.default_rng(7); B=.4; TB=11.3
 mix={k:np.zeros((2,N)) for k in('music','drums','fx','wet')}
 def put(bus,t,x,g=1,pan=0,wet=0):
     i=int(t*SR)
@@ -73,21 +73,21 @@ for i,(t,ch,ar) in enumerate(CH):
 for k in range(16): taiko(10.5+k*.05,.18+.036*k,(-1)**k*.4,k%2)
 y=(filt(noise(2.1),500,11000,.3)*np.exp(-tt(2.1)*2.3))[::-1]; put('fx',9.15,y,.40,0,.2)
 x=tt(1.6); ri=2*((np.cumsum(hz(50)*2**(x/1.6*1.0))/SR)%1)-1; put('music',9.65,filt(ri,150,3200,.3)*(x/1.6)**2*env(len(x),.1,.04),.16,0,.4)
-whoosh(8.05,.55,.65,120,3000,-.8,.8,.45); whoosh(9.15,.55,.8,100,3600,.5,-.5,.93)
-# wingbeats: the downstroke in each shot
-for sh,(a,b,f,o) in{'rise':(4.1,6.5,.92,4.3),'chase':(6.5,9.7,1.28,0),'front':(9.7,10.8,1.15,0)}.items():
-    t=o+np.ceil((a-o)*f)/f
-    while t<b: whoosh(t-.02,.52,.50,70,900,0,0,.4); t+=1/f
+whoosh(5.75,1.3,.70,110,2600,.6,-.4,.6); whoosh(8.25,.75,.75,120,3000,-.8,.8,.5); whoosh(9.15,.55,.8,100,3600,.5,-.5,.93)
+# wingbeats: one whoosh per downstroke
+def turned(a,b,t): x=np.clip((t-a)/(b-a),0,1); return (b-a)*(x**3-x**4/2)+np.maximum(0,t-b)
+at=np.arange(4.1,10.8,.001); beats=.92*(at-4.3)+.36*turned(5.5,6.7,at)-.13*turned(9.3,10.1,at) # the same beat as in film.js
+for n in range(int(np.ceil(beats[0])),int(beats[-1])+1): whoosh(at[np.searchsorted(beats,n)]-.02,.52,.50,70,900,0,0,.4)
 # ---- 11.3: it bursts. D major
 boom(11.3,1.45,150,28,3.4); crash(11.3,.75,4.5); crash(11.32,.4,3); brass(11.3,(26,38,45,50,54,57),2.3,.27,2500); choir(11.3,(62,66,69,74,78),2.6,.62)
 crackle(11.35,13.4,230,.6,lambda u:(1-u)); whoosh(11.75,.95,.45,400,6500,.4,-.4,.75); boom(12.5,.7); crash(12.5,.3)
-for t,ch in((13.7,(31,43,47,50,59,62)),(14.9,(26,38,45,50,57,62))): brass(t,ch,1.9 if t<14 else 2.4,.20,2000); choir(t,[c+12 for c in ch[2:]],2.2,.5); boom(t,.7); crash(t,.26)
+for t,ch in((13.7,(31,43,47,50,59,62)),(14.9,(26,38,45,50,57,62)),(16.1,(26,38,45,50,54,62))): brass(t,ch,1.9 if t<14 else 1.6 if t<16 else 2.6,.20,2000); choir(t,[c+12 for c in ch[2:]],2.2,.5); boom(t,.7); crash(t,.26)
 for j in range(46):
     s=11.5+j*.1; k=(0,4,7,12,7,4)[j%6]; stab(s,74+k,.115*(1-max(0,j-34)/14),(-1)**j*.5,.5); 
 for b,g in((12.1,.6),(12.9,.6),(13.3,.75),(14.1,.55),(14.5,.7)): taiko(b,g)
 # fireworks, at the times the film launches them (sound arrives a moment later)
 for i in range(9): firework(6.62+i*.34+.10,.26,(-.6,.6)[(i+1)%2])
-for t,p in((9.9,-.5),(10.2,.5),(10.5,-.5),(10.85,.5),(12.05,-.5),(12.3,.5),(12.65,0),(12.95,-.6),(13.2,.6),(13.5,-.3),(13.75,.3),(14.05,-.6),(14.3,.6),(14.6,0),(14.9,-.5),(15.15,.5),(15.4,0),(12.5,-.2),(13.0,.2),(13.6,-.7),(13.9,.7),(14.45,-.1),(14.75,.7),(15.0,-.7),(15.3,.1),(15.75,.4),(16.1,-.5)): firework(t+.12,.34 if t>11 else .26,p)
+for t,p in((9.9,-.5),(10.2,.5),(10.5,-.5),(10.85,.5),(12.05,-.5),(12.3,.5),(12.65,0),(12.95,-.6),(13.2,.6),(13.5,-.3),(13.75,.3),(14.05,-.6),(14.3,.6),(14.6,0),(14.9,-.5),(15.15,.5),(15.4,0),(12.5,-.2),(13.0,.2),(13.6,-.7),(13.9,.7),(14.45,-.1),(14.75,.7),(15.0,-.7),(15.3,.1),(15.75,.4),(16.1,-.5),(16.35,.5),(16.6,-.4),(16.85,0),(17.1,-.6),(17.3,.6),(17.6,-.2)): firework(t+.12,.34 if t>11 else .26,p)
 # ---- room and master
 # the explosion is the loudest moment of the film
 boom(11.3,2.6,130,30,2.6); boom(11.32,1.6,210,55,1.1); crash(11.3,1.3,4.); taiko(11.3,2.,-.4); taiko(11.3,2.,.4)
@@ -96,7 +96,7 @@ for c in(0,1):
     ir=filt(R.standard_normal(L)*np.exp(-q*2.7)*np.minimum(1,q/.012),180,6500,.3); n=N+L; wet[c]=np.fft.irfft(np.fft.rfft(mix['wet'][c],n)*np.fft.rfft(ir,n),n)[:N]*.040
 out=mix['music']*1.75+mix['drums']*.62+mix['fx']*1.7+wet; out=np.stack([.62*filt(o,28)+1.25*filt(o,260,9000,.5)+.5*filt(o,5000) for o in out]); t=np.arange(N)/SR
 out*=np.clip((D-t)/.55,0,1)**1.2; dip=1-.75*np.exp(-((t-3.56)/.10)**4); out*=dip
-for c in(4.9,6.5,8.1,9.7,11.3): out*=1-.72*np.exp(-((t-(c-.055))/.05)**4)
+for c,g in((6.5,.25),(9.7,.25),(11.3,.72)): out*=1-g*np.exp(-((t-(c-.055))/.05)**4)
 e=np.abs(out).max(0); w=int(.004*SR); e=np.convolve(e,np.ones(w)/w,'same'); out=np.tanh(out/np.percentile(np.abs(out),99.6)*.95)*.89
 o=(out[:,:int(D*SR)].T*32767).astype('<i2'); w=wave.open(sys.argv[1],'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(o.tobytes()); w.close()
 r=lambda a,b:20*np.log10(np.sqrt((out[:,int(a*SR):int(b*SR)]**2).mean())+1e-9)

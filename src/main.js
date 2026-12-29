@@ -7,10 +7,10 @@ const problem=e=>{console.error(e);say(lost?'The graphics chip was reset. Reload
 try{
   film=await import('film');({save,canSave}=await import('save'));
   sound=await new OfflineAudioContext(2,48000,48000).decodeAudioData(await(await fetch(FILES['score.m4a'])).arrayBuffer());
-  film.setName('');film.frame(5.7);if(await canSave($('c')))say(START);else{$('make').disabled=true;say(NO_SAVE)}window.ready=true;
+  film.setName('');film.frame(5);if(await canSave($('c')))say(START);else{$('make').disabled=true;say(NO_SAVE)}window.ready=true;
 }catch(e){$('make').disabled=true;if(document.createElement('canvas').getContext('webgl2'))problem(e);else{say('This page needs WebGL 2. Please use a recent Chrome or Edge on Windows or Mac.');console.error(e)}}
 const show=(...ids)=>{for(const id of['make','cancel','download','share','bar'])$(id).hidden=!ids.includes(id);const again=ids.includes('download');$('make').classList.toggle('again',again);$('make').textContent=again?'Make another one':'Make my video'};
-const poster=()=>{const typed=$('name').value,used=film.setName(typed);film.frame(15.4);return /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(typed)?`Emoji are left out. The film will say “${used?'from '+used:'Happy New Year'}”.`:START};
+const poster=()=>{const typed=$('name').value,used=film.setName(typed);film.frame(15.4);return /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(typed)?`Emoji are left out. The film will say “${used?'from '+used:'Happy New Year'}”.`:$('make').disabled?NO_SAVE:START};
 const ready=text=>{$('film').hidden=false;$('c').hidden=true;show('download',...($('share').onclick?['share']:[]),'make');say(text)};
 let wait;$('name').oninput=()=>{clearTimeout(wait);wait=setTimeout(()=>{if(!busy){$('film').pause();$('film').hidden=true;$('c').hidden=false;const text=poster();show('make',...(url?['download']:[]));say(url?text+' The download is still your last video.':text)}},250)};
 $('cancel').onclick=()=>stopped=true;
