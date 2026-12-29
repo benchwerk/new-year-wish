@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phoenix: a New Year wish from you</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0b0d12;color:#f5f6f8;font:16px/1.5 system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:20px}
+main{display:flex;gap:36px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%}
+.screen{height:min(80vh,820px);aspect-ratio:9/16;max-width:100%;background:#000;border-radius:14px;overflow:hidden}
+canvas,video{display:block;width:100%;height:100%}
+[hidden]{display:none!important}
+form{width:320px;max-width:100%;display:flex;flex-direction:column}
+#make.again{order:1;background:#252b37;color:#f5f6f8}#bar,#status{order:2}
+h1{font-size:30px;line-height:1.15;margin:0 0 10px}
+p{color:#b9bfca;margin:0 0 18px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:8px;border:1px solid #59606e;background:#151922;color:inherit}
+button,a.button{display:block;width:100%;text-align:center;font:inherit;font-weight:700;padding:13px;margin-top:12px;border:0;border-radius:8px;background:#8ff03c;color:#0b0d12;cursor:pointer;text-decoration:none}
+button.plain{background:#252b37;color:#f5f6f8}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+progress{width:100%;height:10px;margin-top:16px;accent-color:#8ff03c}
+#status{min-height:3em;margin:12px 0 0}
+</style>
+<main>
+  <div class="screen"><canvas id="c" role="img" aria-label="Preview of the film"></canvas><video id="film" controls playsinline hidden></video></div>
+  <form id="form">
+    <h1>Whatever 2026 burned down rises brighter</h1>
+    <p>A 17-second New Year film with your name in fire. Make it once and send it to everyone.</p>
+    <label for="name">From</label>
+    <input id="name" maxlength="24" autocomplete="off" placeholder="Your name or your family's">
+    <button id="make">Make my video</button>
+    <button id="cancel" class="plain" type="button" hidden>Stop</button>
+    <a id="download" class="button" hidden>Download video</a>
+    <button id="share" class="plain" type="button" hidden>Share</button>
+    <progress id="bar" max="1" value="0" hidden></progress>
+    <p id="status" role="status"></p>
+  </form>
+</main>
+<script>window.FILES=__FILES__</script>
+<script type="importmap">__MODULES__</script>
+<script type="module">import 'main'</script>
+</html>
